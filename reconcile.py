@@ -13,16 +13,10 @@ def find_unsettled(payments, settlements):
 
     payments and settlements are lists of dicts: {"payment_id": str, "amount_cents": int}.
     """
-    unsettled = []
-    for p in payments:
-        settled = False
-        for s in settlements:
-            if s["payment_id"] == p["payment_id"]:
-                settled = True
-                break
-        if not settled:
-            unsettled.append(p["payment_id"])
-    return unsettled
+    # Rule 1: settled only when id AND amount match. A set of (id, amount) makes each lookup O(1).
+    settled = {(s["payment_id"], s["amount_cents"]) for s in settlements}
+    return [p["payment_id"] for p in payments
+            if (p["payment_id"], p["amount_cents"]) not in settled]
 
 
 def merchant_fee_cents(amount_cents, rate_percent):
